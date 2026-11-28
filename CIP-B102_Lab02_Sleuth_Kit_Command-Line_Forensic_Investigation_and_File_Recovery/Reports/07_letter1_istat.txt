@@ -1,0 +1,13 @@
+Directory Entry: 15
+Not Allocated
+File Attributes: File, Archive
+Size: 121
+Name: _ETTER1.TXT
+
+Directory Entry Times:
+Written:	2005-12-09 06:51:50 (GMT)
+Accessed:	2005-12-09 00:00:00 (GMT)
+Created:	2005-12-09 06:59:09 (GMT)
+
+Sectors:
+312 
