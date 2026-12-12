@@ -1,6 +1,12 @@
 # DFI102 Lab 04: Evidence Search Using File Metadata
 
-Report package for the practical **Evidence Search Using File Metadata** (course DFI102, practical module CIP-B102). The report follows the same 8-section layout as the Lab 01 report.
+**Examiner:** Rita Nwali <br>
+**Course:** DFI102, Introduction to Computer and Digital Forensics <br>
+
+## Overview
+
+This lab examines a USB disk image, `NTFS.001` (262,694,912 bytes), using Linux file metadata searches. The aim is to find files and directories of interest with `find`, verify the metadata of a result with `stat`, and explain what timestamps can and cannot prove about file activity. The work was done on a Kali Linux VM in VirtualBox, in the working folder `~/searchLab`.
+
 
 ## What is in this package
 
@@ -10,9 +16,6 @@ Report package for the practical **Evidence Search Using File Metadata** (course
 | `README.md` | This file |
 | `searchLab_work.zip` (already on my PC, in the VirtualBox shared folder) | My lab work files: `testlab/`, `demo/`, `demo_copy/`, `demo_preserved/`. The 250 MB image is not in it |
 
-## The task in one paragraph
-
-Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it with `find` (by name, type, pattern, permissions, size and time), verify a result with `stat`, test how timestamps change on a file in a **separate writable folder**, review fake-timestamp tricks (`touch -t`, `touch -r`) and a folder copy, then explain why timestamp results must be corroborated. Submit a PDF report with labelled screenshots through an approved HTTPS evidence folder link on the portal.
 
 ## Report structure
 
@@ -24,6 +27,33 @@ Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it wit
 6. Timestamp analysis (replaces "Keyword analysis")
 7. Conclusion and limitations
 8. Supporting evidence
+
+
+## The task in one paragraph
+
+Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it with `find` (by name, type, pattern, permissions, size and time), verify a result with `stat`, test how timestamps change on a file in a **separate writable folder**, review fake-timestamp tricks (`touch -t`, `touch -r`) and a folder copy, then explain why timestamp results must be corroborated. Submit a PDF report with labelled screenshots through an approved HTTPS evidence folder link on the portal.
+
+
+**What was done**
+- **Evidence handling.** The image was downloaded and checked (`ls -l`, `file`, `md5sum`). It was attached as a read-only loop device (`/dev/loop0`) and mounted read-only at `/mnt/newvolume`. Nothing was written to the image.
+- **Mounting problem.** The slide path `/media/student/NEW VOLUME` did not exist on this VM. The duplicate loop devices were cleaned up, and the volume was mounted manually. `tree` then showed 14 files in `forTeaching`, the root and `System Volume Information`.
+- **Searches.** Name, type and pattern searches (`-iname`, `-name`, a wildcard and a regex), a permissions search (`-perm 777`), a size search (`-size +100k` and `-size -40c`) and timestamp searches (`-mtime +365` and `-mmin -60`). `stat` on `forTeaching/hash.txt` verified a result. Searches with no match were recorded and explained.
+- **Timestamp tests.** In a separate writable folder, a test file was created, edited, had its permissions changed and was read, with `stat` after each action. This showed which of mtime, ctime, atime and birth time change, and how `relatime` affects atime.
+- **Fake timestamps and copying.** `touch -t` and `touch -r` showed that atime and mtime can be set to any value while ctime stays real. `cp -r` and `cp -rp` showed how copying changes or preserves timestamps.
+- **Corroboration.** The report explains why a timestamp result must be confirmed with an independent source, such as system or application logs.
+- **Clean-up and transfer.** The image was unmounted and detached, and the work files were zipped (without the image) and copied to the VirtualBox shared folder.
+
+**Key observations**
+- Every file on the mounted image shows permissions 777 and owner root. This reflects how NTFS is mounted in Linux, not the original permissions.
+- All 14 files were last modified more than a year ago. `hash.txt` shows a modify time of 2 October 2018 and an access time of 8 October 2018.
+- On the test file, editing changed mtime and ctime, `chmod` changed only ctime, and reading changed atime.
+- Copying without `-p` replaces the original modification times with the time of the copy.
+
+**Deliverables**
+- A word report with 8 sections and 19 labelled screenshots (EVID_01 to EVID_19) was exported to PDF.
+- `searchLab_work.zip` with the test and demo files.
+
+
 
 ## Evidence map
 
