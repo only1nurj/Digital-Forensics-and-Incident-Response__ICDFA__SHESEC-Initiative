@@ -12,7 +12,7 @@ Report package for the practical **Evidence Search Using File Metadata** (course
 
 ## The task in one paragraph
 
-Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it with `find` (by name, type, pattern, permissions, size and time), verify a result with `stat`, test how timestamps change on a file in a **separate writable folder**, review fake-timestamp tricks (`touch -t`, `touch -r`) and a folder copy, then explain why timestamp results must be corroborated. Submit a PDF report with labelled screenshots through an approved HTTPS evidence folder link on the portal, and have the work demonstrated to the instructor (live or recorded).
+Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it with `find` (by name, type, pattern, permissions, size and time), verify a result with `stat`, test how timestamps change on a file in a **separate writable folder**, review fake-timestamp tricks (`touch -t`, `touch -r`) and a folder copy, then explain why timestamp results must be corroborated. Submit a PDF report with labelled screenshots through an approved HTTPS evidence folder link on the portal.
 
 ## Report structure
 
@@ -109,11 +109,11 @@ zip -r searchLab_work.zip searchLab -x "searchLab/NTFS.001"
 cp searchLab_work.zip /media/sf_KaliShare/
 ```
 
-The system-clock example on slides 40-41 (`sudo date -s ...`) is **not** run, because the lab says to review it without changing the system clock.
+
 
 ## Lab requirements against the report
 
-Every item in the lab video is covered by your screenshots and the report.
+Every task is covered by my screenshots and the report.
 
 | Lab requirement (from the video) | Done | Where |
 |---|---|---|
@@ -131,4 +131,3 @@ Every item in the lab video is covered by your screenshots and the report.
 | Instructor demonstration, live or recorded | To do | See the demonstration script below |
 
 Extra work that the lab does not strictly require, but that is in the report: `touch -t` and `touch -r` fake timestamps (slides 42-44) and the folder copy comparison (slide 47).
-
