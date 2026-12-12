@@ -1,0 +1,59 @@
+﻿Created By Exterro® FTK® Imager 8.3.1.6 
+
+Case Information: 
+Case Number: CAS/ICDFA/2026/12/001
+Evidence Number: 001
+Unique description: Simple Case 1
+Examiner: Rita Nwali
+Notes: nil
+Encrypted Password : N/A
+
+Computer Name: DESKTOP-SBPA495
+Windows Edition: Windows 11 Pro
+Windows Version: Microsoft Windows 6.3.26300.10075
+OS build: 6.3.26300
+Processor: Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz
+Installed RAM: 16 GB
+
+--------------------------------------------------------------
+
+Information for C:\FTK_Images\DD Image\rita_nwali_case1_usb:
+
+Physical Evidentiary Item (Source) Information:
+  [Device Info]
+    Source Type: Physical
+  [Drive Geometry]
+    Cylinders: 7,648
+    Tracks per Cylinder: 255
+    Sectors per Track: 63
+    Bytes per Sector: 512
+    Sector Count: 122,880,000
+  [Physical Drive Information]
+    Drive Model: FLASH UDISK USB Device
+    Drive Serial Number: 55555FLASI
+    Drive Interface Type: USB
+    Removable drive: True
+    Source data size: 60000 MB
+    Sector count:    122880000
+  [Computed Hashes]
+    MD5 Hash:    f950c4192e67297642eacfba58ec87ef
+    SHA1 Hash:   34c37bbc630c406acffd074257f6f05e5c756a99
+
+Verification Definitions:
+  Computed hash: The hash calculated of the source media during the creation or verify process
+  Stored verification hash: The hash calculated during image acquisition and stored inside the image
+  Report hash: The hash calculated during image acquisition and stored in the image summary report
+
+Image Information:
+  Acquisition started:   Fri Dec 11 11:48:18 2026 (2026-12-11T10:48:18Z)
+  Acquisition finished:  Fri Dec 11 14:13:28 2026 (2026-12-11T13:13:28Z)
+  Segment list:
+    C:\FTK_Images\DD Image\rita_nwali_case1_usb.001
+
+Image Verification Results:
+  Verification started:  Fri Dec 11 14:13:29 2026 (2026-12-11T13:13:29Z)
+  Verification finished: Fri Dec 11 14:32:24 2026 (2026-12-11T13:32:24Z)
+  MD5 - Computed hash:             f950c4192e67297642eacfba58ec87ef : verified
+  MD5 - Report hash:               f950c4192e67297642eacfba58ec87ef : verified
+  SHA1 - Computed hash:            34c37bbc630c406acffd074257f6f05e5c756a99 : verified
+  SHA1 - Report hash:              34c37bbc630c406acffd074257f6f05e5c756a99 : verified
