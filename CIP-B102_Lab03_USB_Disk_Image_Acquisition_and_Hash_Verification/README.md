@@ -1,133 +1,167 @@
-# DFI102 Lab 03: USB Disk Image Acquisition and Hash Verification
+# DFI102 Practical Lab: USB Disk Image Acquisition and Hash Verification
 
-Report package for the practical **Evidence Search Using File Metadata** (course DFI102, practical module CIP-B102). The report follows the same 8-section layout as the Lab 01 report.
+**Examiner:** Rita Nwali <br>
+**Course:** DFI102, Introduction to Computer and Digital Forensics <br>
+**Case number:** CAS/ICDFA/2026/12/001 (evidence 001, "Simple Case 1") <br>
 
-## What is in this package
+## Overview
 
-| File | What it is |
+In this lab I acted as a digital forensics examiner. I created a text file on a USB drive, made a bit-for-bit forensic image of the whole physical drive, verified it with hashes, and opened the image read-only to confirm my file was inside it.
+
+**Headline result:** FTK Imager's MD5 and SHA-1 verification matched, the image opens correctly and contains `Rita_Nwali.txt`, but the SHA-256 of the source USB (calculated later) did **not** match the SHA-256 of the image. The report documents this discrepancy and what I did to investigate it.
+
+## Environment
+
+| Item | Value |
 |---|---|
-| `CIP-B102_Lab-03_Rita_Nwali.pdf` | The Read only report (25 pages, 19 screenshots, tagged EVID_01 to EVID_19) |
+| Platform | Windows 11 Pro (64-bit), OS build 6.3.26300 |
+| Computer | DESKTOP-SBPA495, Intel Core i7-8650U, 16 GB RAM |
+| Acquisition tool | Exterro FTK Imager 8.3.1.6 |
+| Hash tool | Windows PowerShell 5.1 (SHA-256 and MD5) |
+| Image format | Raw (dd), single file |
+| Source device | `\\.\PHYSICALDRIVE1`, FLASH UDISK USB Device, serial 55555FLASI, 62 GB (122,880,000 sectors x 512 bytes = 62,914,560,000 bytes) |
+| Source file | `Rita_Nwali.txt` (58 bytes), inside the folder `Disk Image Acquisition` |
+| Image | `C:\FTK_Images\DD Image\rita_nwali_case1_usb.001` (61,440,000 KB) |
+
+## Contents
+
+| File | Description |
+|---|---|
+| `CIP-B102_Lab-03_Rita_Nwali.pdf` | The full lab report (follows the Lab 01 report template, EVID_xx tagged screenshots) |
 | `README.md` | This file |
-| `searchLab_work.zip` (already on my PC, in the VirtualBox shared folder) | My lab work files: `testlab/`, `demo/`, `demo_copy/`, `demo_preserved/`. The 250 MB image is not in it |
 
-## The task in one paragraph
+## Workflow
 
-Download a USB image (`NTFS.001`), mount it **read-only** on Kali, search it with `find` (by name, type, pattern, permissions, size and time), verify a result with `stat`, test how timestamps change on a file in a **separate writable folder**, review fake-timestamp tricks (`touch -t`, `touch -r`) and a folder copy, then explain why timestamp results must be corroborated. Submit a PDF report with labelled screenshots through an approved HTTPS evidence folder link on the portal.
+1. Created `Rita_Nwali.txt` and saved it to the USB drive.
+2. Recorded the platform, tool and version.
+3. Identified the physical USB in FTK Imager (`\\.\PHYSICALDRIVE1`, not the internal `PHYSICALDRIVE0`).
+4. File > Create Disk Image > **Physical Drive** > Raw (dd) > destination `C:\FTK_Images`, fragment size 0, verify after creation ticked.
+5. Compared the hashes of the source and the image.
+6. Opened the image via File > Add Evidence Item > Image File (read-only) and found `Rita_Nwali.txt`.
+7. Investigated the SHA-256 mismatch.
 
-## Report structure
+## Results
 
-1. Cover and examiner details
-2. Authority and scope
-3. Image provenance and integrity
-4. Mounting method (replaces "Autopsy method", because this lab uses the command line only)
-5. Findings and screenshots
-6. Timestamp analysis (replaces "Keyword analysis")
-7. Conclusion and limitations
-8. Supporting evidence
+| Algorithm | Value for | Hash | Result |
+|---|---|---|---|
+| MD5 | Source USB (recorded during imaging) | `f950c4192e67297642eacfba58ec87ef` | |
+| MD5 | Image (FTK verification) | `f950c4192e67297642eacfba58ec87ef` | Match |
+| MD5 | Image (recalculated 12 Dec) | `f950c4192e67297642eacfba58ec87ef` | Match |
+| SHA-1 | Source USB (recorded during imaging) | `34c37bbc630c406acffd074257f6f05e5c756a99` | |
+| SHA-1 | Image (FTK verification) | `34c37bbc630c406acffd074257f6f05e5c756a99` | Match |
+| SHA-256 | Source USB (12 Dec) | `7816b6656a7318f48d4d728e8f841c718828004b5b6305449e9981933ed65cce` | |
+| SHA-256 | Image (12 Dec) | `bf3aaca5877690d7196e0ec8ca560970202288245bf13ce8cfe7c259346fadce` | **No match** |
+
+FTK Imager reported no bad blocks. Acquisition took 2 hours 25 minutes; the FTK verification took roughly 20 minutes.
+
+## The SHA-256 discrepancy (summary)
+
+- The image has not changed since it was made: its MD5 today equals the MD5 FTK Imager recorded from the source during imaging.
+- The USB was ejected and reconnected once before imaging and once after imaging (before the SHA-256 run). No write blocker was used and Windows had the drive mounted as D:.
+- Most likely cause (not proven): Windows wrote small changes to the FAT32 file system after imaging. Other causes (moved folders, hashing error, imaging error) are considered unlikely in the report.
+- No block-by-block comparison was done, so the exact differing bytes are unknown.
+- If matching SHA-256 values are required: image the drive again and hash the source **before** ejecting it, ideally with a write blocker or the USB set read-only.
+
+## Hashing commands
+
+Image (progress version, run in administrator PowerShell):
+
+```powershell
+$p   = "C:\FTK_Images\DD Image\rita_nwali_case1_usb.001"
+$buf = New-Object byte[] 4194304
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$fs  = New-Object System.IO.FileStream($p, "Open", "Read", "Read", 4194304)
+$total = $fs.Length
+$read = [int64]0; $mark = [int64]0
+$sw = [Diagnostics.Stopwatch]::StartNew()
+while (($n = $fs.Read($buf, 0, $buf.Length)) -gt 0) {
+    [void]$sha.TransformBlock($buf, 0, $n, $null, 0)
+    $read += $n
+    if ($read - $mark -ge 2147483648) {
+        $mark = $read
+        "{0:N1}%  {1:N0} MB/s" -f (100 * $read / $total), ($read / 1MB / $sw.Elapsed.TotalSeconds)
+    }
+}
+[void]$sha.TransformFinalBlock($buf, 0, 0)
+$fs.Close()
+($sha.Hash | ForEach-Object { $_.ToString("x2") }) -join ""
+"Bytes read: $read"
+```
+
+Source USB (reads exactly 122,880,000 sectors x 512 bytes, read-only):
+
+```powershell
+$path  = "\\.\PHYSICALDRIVE1"
+$total = [int64]122880000 * 512
+$buf   = New-Object byte[] 1048576
+$sha   = [System.Security.Cryptography.SHA256]::Create()
+$fs    = New-Object System.IO.FileStream($path, "Open", "Read", "ReadWrite", 1048576)
+$read  = [int64]0; $mark = [int64]0
+$sw = [Diagnostics.Stopwatch]::StartNew()
+while ($read -lt $total) {
+    $remaining = $total - $read
+    $want = 1048576
+    if ($remaining -lt $want) { $want = [int]$remaining }
+    $n = $fs.Read($buf, 0, $want)
+    if ($n -le 0) { break }
+    [void]$sha.TransformBlock($buf, 0, $n, $null, 0)
+    $read += $n
+    if ($read - $mark -ge 2147483648) {
+        $mark = $read
+        "{0:N1}%  {1:N0} MB/s" -f (100 * $read / $total), ($read / 1MB / $sw.Elapsed.TotalSeconds)
+    }
+}
+[void]$sha.TransformFinalBlock($buf, 0, 0)
+$fs.Close()
+($sha.Hash | ForEach-Object { $_.ToString("x2") }) -join ""
+"Bytes read: $read"
+```
+
+`Bytes read` must be `62914560000`. A hash starting with `e3b0c442` means nothing was read.
 
 ## Evidence map
 
-| Tag | What the screenshot shows | Section |
+| Label | Screenshot file | Shows |
 |---|---|---|
-| EVID_01 | Working folder `searchLab` created | 3.1 |
-| EVID_02 | `wget`, `ls -l`, `md5sum` of NTFS.001 | 3.1, 3.3 |
-| EVID_03 | `file NTFS.001` and read-only `losetup` (`/dev/loop0`) | 3.2, 4.2 |
-| EVID_04 | `tree` error with the slide path | 4.3 |
-| EVID_05 | Three duplicate loop devices, `losetup -D` | 4.4 |
-| EVID_06 | Clean state, no loop devices | 4.4 |
-| EVID_07 | `lsblk -f`: partition found but not mounted | 4.5 |
-| EVID_08 | Read-only mount and `tree /mnt/newvolume` | 4.5 |
-| EVID_09 | `-iname`, `-name`, wildcard and regex searches | 5.1 |
-| EVID_10 | `-perm` and `-size` searches | 5.2 |
-| EVID_11 | `-mtime`, `-mmin`, `stat hash.txt` | 5.3 |
-| EVID_12 | Test file created | 6.1 |
-| EVID_13 | After edit, `chmod`, `cat` | 6.1 |
-| EVID_14 | `relatime` mount option and `touch -t` | 6.1, 6.2 |
-| EVID_15 | Normal file vs fake-time file | 6.2 |
-| EVID_16 | `touch -r` copy of a timestamp | 6.2 |
-| EVID_17 | `cp -r` vs `cp -rp` (`ls --full-time`) | 6.3 |
-| EVID_18 | `stat` of `file1.txt` in three folders | 6.3 |
-| EVID_19 | Unmount, detach, zip, copy to shared folder | 8.2 |
+| EVID_01 | `Screenshot_2026-12-10_131215.png` | FTK Imager installer extracted to `C:\FTK` |
+| EVID_02 | `Screenshot_2026-12-10_130614.png` | `Rita_Nwali.txt` on the source USB |
+| EVID_03 | `Screenshot_2026-12-10_114143.png` | USB and C: capacity in File Explorer |
+| EVID_04 | `Screenshot_2026-12-10_142510.png` | Physical Drive selected as source type |
+| EVID_05 | `1796984595470_image.png` | Drive list: `PHYSICALDRIVE0` and `PHYSICALDRIVE1` |
+| EVID_06 | `Screenshot_2026-12-10_151648.png` | Raw (dd) image type |
+| EVID_07 | `Screenshot_2026-12-11_114805.png` | Create Image settings |
+| EVID_08 | `1796919137519_image.png` | Destination-on-imaged-disk error |
+| EVID_09 | `Screenshot_2026-12-11_144904.png` | Image created successfully |
+| EVID_10 | `Screenshot_2026-12-11_144944.png` | Image Summary: case and system info |
+| EVID_11 | `Screenshot_2026-12-11_145206.png` | Image files in `C:\FTK_Images\DD Image` |
+| EVID_12 | `Screenshot_2026-12-11_145018.png` | Source details and computed hashes |
+| EVID_13 | `Screenshot_2026-12-11_143244.png` | Verify results (MD5, SHA-1: Match) |
+| EVID_14 | `Screenshot_2026-12-12_101547.png` | `Rita_Nwali.txt` inside the opened image |
+| EVID_15 | `Screenshot_2026-12-12_032605.png` | SHA-256 of the image |
+| EVID_16 | `Screenshot_2026-12-12_080446.png` | SHA-256 of the source USB |
+| EVID_17 | `Screenshot_2026-12-12_094112.png` | MD5 of the image recalculated |
+| EVID_18 | `Screenshot_2026-12-12_095633.png` | Root of the USB listed in PowerShell |
 
-## Commands used (in the order of the lab)
+Screenshots not used: `Screenshot_2026-12-11_234457.png` (hash of the wrong file, the 3 KB summary) and `Screenshot_2026-12-12_031349.png` (disk speed test and partial progress). The `_1` duplicates are identical to the originals.
 
-```bash
-# Setup and image (slides 6-7)
-mkdir searchLab && cd searchLab
-wget -q https://www.dropbox.com/s/a0lhsmzeh68wk1i/NTFS.001
-ls -l ; md5sum NTFS.001 ; file NTFS.001
+## Submission checklist
 
-# Read-only mount (slides 8-9), adapted for user "kali"
-sudo losetup --partscan --find --show --read-only NTFS.001   # run ONCE
-sudo mkdir -p /mnt/newvolume
-sudo mount -o ro /dev/loop0p1 /mnt/newvolume
-tree /mnt/newvolume
+- [x] Source file created and screenshotted
+- [x] Platform, tool and version recorded
+- [x] Physical device identified (identifier and capacity)
+- [x] Raw image created outside the source USB
+- [x] FTK verification (MD5, SHA-1) matched
+- [x] SHA-256 of the source USB and the image calculated and screenshotted
+- [x] Mismatch documented and investigated
+- [x] `Rita_Nwali.txt` shown inside the opened image
+- [x] Read through the report once and check every statement is true to what happened
+- [x] Export the report to PDF and submit on the lab portal
 
-# Name, type and pattern searches (slides 10-16)
-cd /mnt/newvolume
-find . -iname "hello*"
-find . -type f -name "*.txt"
-find . -type f -iname "*.txt"
-find . -name "*123*"
-find . -regextype posix-extended -regex '.*[0-9]+\.pdf$'
+## Problems encountered
 
-# Metadata searches (slides 17-38)
-find . -type f -perm 777
-find . -type f ! -perm 777
-ls -lh forTeaching
-find . -type f -size +100k
-find . -type f -size -40c
-find . -type f -mtime +365
-find . -type f -mmin -60
-stat forTeaching/hash.txt
-
-# Timestamp test in a writable folder (slides 21-25)
-cd ~/searchLab && mkdir testlab && cd testlab
-echo "line one" > test.txt  ; stat test.txt
-echo "line two" >> test.txt ; stat test.txt
-chmod 600 test.txt         ; stat test.txt
-cat test.txt               ; stat test.txt
-mount | grep " / "
-
-# Fake timestamps (slides 42-44)
-touch -t 203501231145.20 test.txt ; stat test.txt
-touch normal.txt ; touch -a -m -t 203501231145.20 fakeTime2.txt
-touch copied.txt ; touch -r fakeTime2.txt copied.txt ; stat copied.txt
-
-# Folder copy (slide 47)
-cd ~/searchLab && mkdir demo && cd demo
-touch -t 202001010900 file1.txt ; touch -t 202106151230 file2.txt
-cd .. ; cp -r demo demo_copy ; cp -rp demo demo_preserved
-ls -l --full-time demo demo_copy demo_preserved
-stat demo/file1.txt demo_copy/file1.txt demo_preserved/file1.txt
-
-# Clean-up and transfer
-cd ~
-sudo umount /mnt/newvolume
-sudo losetup -d /dev/loop0
-zip -r searchLab_work.zip searchLab -x "searchLab/NTFS.001"
-cp searchLab_work.zip /media/sf_KaliShare/
-```
-
-
-
-## Lab requirements against the report
-
-Every task is covered by my screenshots and the report.
-
-| Lab requirement (from the video) | Done | Where |
-|---|---|---|
-| Get the image, show its info, mount it read-only, show the directory structure (slides 6-9) | Yes | EVID_02 to EVID_08 |
-| Case-insensitive name search, `.txt` search, wildcard or regex search, with command and result (slides 10-16) | Yes | EVID_09, Section 5.1 |
-| At least one permissions, one size and one timestamp search (slides 17-38) | Yes | EVID_10, EVID_11, Section 5.2 |
-| `stat` on at least one result | Yes | EVID_11 (`hash.txt`), Section 5.3 |
-| A search with no matches, recorded and explained | Yes | `! -perm 777` and `-mmin -60` |
-| Test file in a separate writable folder: create, modify, change permissions, read, with `stat` after each | Yes | EVID_12, EVID_13, Section 6.1 |
-| If atime stays the same, note the access-time settings | Yes | EVID_14 (`relatime`); here atime did change |
-| Keep the image read-only; do not change the system clock | Yes | Read-only mount; `date -s` only reviewed |
-| Explain why timestamp results need corroboration, with one independent source (slides 39-45) | Yes | Section 6.4 |
-| PDF report with labelled screenshots | Export to PDF | See folder FTK_Reports |
-| Link to an approved HTTPS evidence folder (portal field) | Yes | This Github Repository link |
-| Instructor demonstration, live or recorded | To do | See the demonstration script below |
-
-Extra work that the lab does not strictly require, but that is in the report: `touch -t` and `touch -r` fake timestamps (slides 42-44) and the folder copy comparison (slide 47).
+- Windows zip error ("insert the last disk of the Multi-Volume set"): damaged download. Re-downloaded and extracted with 7-Zip into `C:\FTK`.
+- CodeMeter "SETUP_1.CAB: Corrupt cabinet": same cause. Ran the installer from the clean copy on C: as administrator.
+- "The image destination cannot be on the disk being imaged": destination was on the USB. Changed it to `C:\FTK_Images`.
+- FTK Imager 8.3.1.6 does not offer SHA-256: calculated with PowerShell.
+- `Get-FileHash` gave no output for a long time, so the final scripts print progress. A first script bug (a 32-bit overflow) read 0 bytes and gave the empty-input hash `e3b0c442...`; it was fixed.
+- Hashed the summary file (`.001.txt`) by mistake once and tried to open it in FTK Imager once. Both were corrected.
