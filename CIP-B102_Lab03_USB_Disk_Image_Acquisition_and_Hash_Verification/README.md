@@ -1,4 +1,4 @@
-# DFI102 Lab 02: Evidence Search Using File Metadata
+# DFI102 Lab 03: USB Disk Image Acquisition and Hash Verification
 
 Report package for the practical **Evidence Search Using File Metadata** (course DFI102, practical module CIP-B102). The report follows the same 8-section layout as the Lab 01 report.
 
