@@ -1,7 +1,8 @@
 # DFI102 Practical Lab 05: Data Carving and Deleted File Recovery
 
-**Examiner:** Rita Joan Nwali <br>
+**Examiner:** Rita Nwali <br>
 **Course:** DFI102, Basic Computer Skills for Digital Forensics (module CIP-B102) <br>
+**Lab:** Data Carving and Deleted File Recovery (Lab 05)
 **Environment:** Kali GNU/Linux Rolling (kernel 6.18.12) in Oracle VirtualBox <br>
 **Working folder:** `/home/kali/carvingLab` <br>
 
